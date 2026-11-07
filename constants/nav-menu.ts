@@ -38,6 +38,12 @@ export const itemsMenu: ItemsMenuOptions[] = [
   },
   {
     type: "item",
+    title: "Contatar clientes",
+    href: "/contatar-clientes",
+    group: [],
+  },
+  {
+    type: "item",
 
     title: "Configurações",
     href: "/config",
@@ -54,7 +60,7 @@ export const itemsMenu: ItemsMenuOptions[] = [
     title: "PDF - Vários atendimentos",
     href: "/unify-report/0",
     group: [],
-  },
+  }
 ];
 
 export const itemsMenuForClient: ItemsMenuOptions[] = [

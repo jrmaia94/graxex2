@@ -4,7 +4,6 @@ import "./globals.css";
 import { Toaster } from "sonner";
 import AuthProvider from "../providers/session";
 import Header from "@/components/header";
-import ViewAds from "@/components/viewAds";
 import Redirector from "@/components/redirector";
 
 const inter = Inter({ subsets: ["latin"] });

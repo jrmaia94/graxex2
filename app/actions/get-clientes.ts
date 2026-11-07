@@ -134,6 +134,54 @@ export const getFullClienteById = async (id: number, user: User) => {
   }
 };
 
+export const getClienteForNotify = async () => {
+  const clientes = await prisma.cliente.findMany({
+    where: {
+      OR: [
+        {
+          ciclo: {
+            gt: 0
+          }
+        },
+        {
+          AND: [
+            { ciclo: 0 },
+            {
+              veiculos: {
+                some: {
+                  ciclo: {
+                    gt: 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    include: {
+      veiculos: {
+        include: {
+          agendamentos: {
+            include: {
+              agendamento: true
+            }
+          }
+        }
+      }
+    }
+  })
+  return clientes.map(cli => {
+    if (cli.ciclo > 0) {
+      return cli
+    } else {
+      const veiculosComCiclo = cli.veiculos.filter(v => v.ciclo > 0)
+      cli.veiculos = veiculosComCiclo
+      return cli
+    }
+  })
+}
+
 /* export const getAgendamentosFinalizados = async () => {
   const agendamentos = await prisma.agendamento.findMany({
     include: {

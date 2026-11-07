@@ -1,12 +1,11 @@
 import { ItemsMenuOptions } from "@/constants/nav-menu";
 import { Card, CardContent } from "./ui/card";
 import {
-  CalendarArrowDownIcon,
   CalendarArrowUp,
   CalendarCheck2Icon,
   FileTextIcon,
   ListCollapseIcon,
-  LucideCalendarArrowUp,
+  PhoneOutgoingIcon,
   SettingsIcon,
   TruckIcon,
   User2Icon,
@@ -42,6 +41,8 @@ const ItemMenu = ({
         return <FileTextIcon size={30} />;
       case "Serviços":
         return <CalendarArrowUp size={30} />;
+      case "Contatar clientes":
+        return <PhoneOutgoingIcon size={30} />;
     }
   };
   return (

@@ -13,15 +13,14 @@ model Account {
   type              String
   provider          String
   providerAccountId String  @map("provider_account_id")
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
   @@map("accounts")
@@ -40,26 +39,20 @@ model Session {
 model User {
   id            String               @id @default(cuid())
   name          String?
-  username      String?              @unique
   email         String?              @unique
-  password      String?
   emailVerified DateTime?            @map("email_verified")
+  image         String?
+  password      String?
+  username      String?              @unique
   perfil        Boolean              @default(false)
   accessLevel   Json?
   viewAds       Boolean              @default(true)
-  image         String?
   typeUser      TypeUser             @default(CLIENTE)
   clientes      UsuariosPorCliente[]
   accounts      Account[]
   sessions      Session[]
 
   @@map("users")
-}
-
-enum TypeUser {
-  CLIENTE
-  COLABORADOR
-  ADMIN
 }
 
 model VerificationToken {
@@ -78,71 +71,107 @@ model GrupoCliente {
 }
 
 model Cliente {
-  id        Int                  @id @default(autoincrement())
-  name      String               @unique
-  address   String?
-  phone     String?
-  imageUrl  String?
-  image     Bytes?
-  CPFCNPJ   String?
-  ciclo     Int                  @default(0)
-  createdAt DateTime             @default(now())
-  updatedAt DateTime             @updatedAt
-  usuarios  UsuariosPorCliente[]
-
-  veiculos     Veiculo[]
-  agendamentos Agendamento[]
+  name            String               @unique
+  address         String?
+  phone           String?
+  imageUrl        String?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  CPFCNPJ         String?
+  image           Bytes?
+  id              Int                  @id @default(autoincrement())
+  ciclo           Int                  @default(0)
+  notificarCiclo  Boolean              @default(false)
+  agendamentos    Agendamento[]
+  usuarios        UsuariosPorCliente[]
+  veiculos        Veiculo[]
+  WarningXCliente WarningXCliente[]
 }
 
 model Veiculo {
-  id             Int                       @id @default(autoincrement())
-  modelo         String
-  fabricante     String?
-  imageUrl       String?
-  placa          String                    @unique
-  cor            String?
-  frota          String?
-  observacao     String?
-  nomeMotorista  String?
-  phoneMotorista String?
-  ciclo          Int                       @default(0)
-  numEixos       Int
-  clienteId      Int
-  cliente        Cliente                   @relation(fields: [clienteId], references: [id])
-  agendamentos   AgendamentosPorVeiculos[]
-  grupoId        Int?
-  grupo          GrupoCliente?             @relation(fields: [grupoId], references: [id])
+  modelo                String
+  fabricante            String?
+  imageUrl              String?
+  placa                 String                    @unique
+  cor                   String?
+  numEixos              Int
+  id                    Int                       @id @default(autoincrement())
+  clienteId             Int
+  frota                 String?
+  observacao            String?
+  nomeMotorista         String?
+  phoneMotorista        String?
+  ciclo                 Int                       @default(0)
+  grupoId               Int?
+  dataUltimoAtendimento DateTime?
+  agendamentos          AgendamentosPorVeiculos[]
+  cliente               Cliente                   @relation(fields: [clienteId], references: [id])
+  grupo                 GrupoCliente?             @relation(fields: [grupoId], references: [id])
+  WarningXVeiculos      WarningXVeiculos[]
 }
 
 model Agendamento {
-  id               Int                       @id @default(autoincrement())
   date             DateTime
-  serviceCompleted DateTime?
-  pricePerVeiculo  Json[]
-  price            Float                     @default(0)
   createdAt        DateTime                  @default(now())
   updatedAt        DateTime                  @updatedAt
+  serviceCompleted DateTime?
+  id               Int                       @id @default(autoincrement())
+  clienteId        Int
+  price            Float                     @default(0)
+  pricePerVeiculo  Json[]
   paid             Boolean                   @default(false)
   paymentMethod    String?
-  clienteId        Int
   cliente          Cliente                   @relation(fields: [clienteId], references: [id])
   veiculos         AgendamentosPorVeiculos[]
 }
 
 model AgendamentosPorVeiculos {
   veiculoId     Int
-  veiculo       Veiculo     @relation(fields: [veiculoId], references: [id])
   agendamentoId Int
   agendamento   Agendamento @relation(fields: [agendamentoId], references: [id])
+  veiculo       Veiculo     @relation(fields: [veiculoId], references: [id])
 
   @@id([veiculoId, agendamentoId])
 }
 
 model UsuariosPorCliente {
   userId    String
-  user      User    @relation(fields: [userId], references: [id])
   clienteId Int
   cliente   Cliente @relation(fields: [clienteId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
 
   @@id([userId, clienteId])
+}
+
+model Warning {
+  id               Int                @id @default(autoincrement())
+  description      String
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime
+  WarningXCliente  WarningXCliente[]
+  WarningXVeiculos WarningXVeiculos[]
+}
+
+model WarningXCliente {
+  warningId Int
+  clienteId Int
+  Cliente   Cliente @relation(fields: [clienteId], references: [id])
+  Warning   Warning @relation(fields: [warningId], references: [id])
+
+  @@id([warningId, clienteId])
+}
+
+model WarningXVeiculos {
+  warningId Int
+  veiculoId Int
+  Veiculo   Veiculo @relation(fields: [veiculoId], references: [id])
+  Warning   Warning @relation(fields: [warningId], references: [id])
+
+  @@id([warningId, veiculoId])
+}
+
+enum TypeUser {
+  CLIENTE
+  COLABORADOR
+  ADMIN
 }
