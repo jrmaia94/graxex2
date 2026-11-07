@@ -40,7 +40,7 @@ export function NotifyClient({ children, cliente }: { children: React.ReactNode,
               Intervalo de ciclo de engraxamento para o cliente {cliente.name}
             </DialogTitle>
             <DialogDescription>
-              Preencha o intervalo de dias para notificar esse cliente. Esse valor sobrescreverá o campo "ciclo" no cadastro do cliente/veículo.
+              Preencha o intervalo de dias para notificar esse cliente. Esse valor sobrescreverá o campo &quot;ciclo&quot; no cadastro do cliente/veículo.
             </DialogDescription>
           </DialogHeader>
           <div className="flex gap-8 w-full">
