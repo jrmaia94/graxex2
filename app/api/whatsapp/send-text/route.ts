@@ -10,7 +10,9 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     const result = await wApiService.sendText({
-      phone: '5564984429421',
+      clientId: body.clientId,
+      veiculos: body.veiculos,
+      phone: body.phone,
       message: body.message,
       messageId: body.messageId,
       delayMessage: body.delayMessage,

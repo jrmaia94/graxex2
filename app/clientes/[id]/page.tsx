@@ -15,6 +15,8 @@ import Loader from "@/components/loader";
 import HandleVeiculo from "@/components/veiculos/handleVeiculo";
 import { TruckIcon } from "lucide-react";
 import Link from "next/link";
+import { isValidPhoneNumber, validatePhone } from "@/lib/helpers";
+import { StatusBadge } from "@/components/badge-boolean";
 
 interface ClientePageProps {
   params: {
@@ -155,7 +157,7 @@ const ClientePage = ({ params }: ClientePageProps) => {
       <div className="px-8 pt-8 w-full max-w-[600px]">
         {isPending && <Loader />}
         <form
-          onSubmit={() => {}}
+          onSubmit={() => { }}
           className="gap-4 flex flex-col bg-ring rounded-xl py-4 px-8 relative"
         >
           <Button
@@ -231,11 +233,14 @@ const ClientePage = ({ params }: ClientePageProps) => {
           </div>
           <div className="flex flex-col">
             <label className="text-primary-foreground">Telefone</label>
-            <InputMask
-              ref={inputPhoneRef}
-              mask="+55(99)99999-9999"
-              className="h-8 text-primary-foreground bg-primary p-1 rounded-sm w-[200px]"
-            />
+            <div className="flex gap-2 items-center">
+              <InputMask
+                ref={inputPhoneRef}
+                mask="+55(99)99999-9999"
+                className="h-8 text-primary-foreground bg-primary p-1 rounded-sm w-[200px]"
+              />
+              <StatusBadge status={cliente?.phone ? isValidPhoneNumber(cliente.phone).then(res => res) : Promise.resolve("failure")} />
+            </div>
           </div>
           <div className="flex flex-col">
             <label className="text-primary-foreground">Ciclo(dias)</label>

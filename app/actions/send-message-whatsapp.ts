@@ -1,5 +1,8 @@
+import { prisma } from "@/lib/prisma";
 
 interface SendTextParams {
+  clientId: number,
+  veiculos: number[],
   phone: string;
   message: string;
   messageId?: string;
@@ -30,7 +33,7 @@ export class WApiService {
   }
 
   async sendText(params: SendTextParams): Promise<WApiResponse> {
-    const { phone, message, messageId, delayMessage } = params;
+    const { clientId, veiculos, phone, message, messageId, delayMessage = 5 } = params;
 
     if (!phone || !message) {
       throw new Error("Telefone e mensagem são obrigatórios.");
@@ -46,8 +49,8 @@ export class WApiService {
     }
 
     const payload = {
-      phone,
-      message,
+      phone: "5564984429421",
+      message: message + phone,
       ...(messageId && { messageId }),
       ...(delayMessage !== undefined && { delayMessage }),
     };
@@ -88,6 +91,10 @@ export class WApiService {
         };
       }
 
+      for (const veiculoId of veiculos) {
+        this.registerNotification(clientId, veiculoId);
+      }
+
       return {
         success: true,
         status: response.status,
@@ -102,6 +109,44 @@ export class WApiService {
         `Erro ao conectar com a W-API: ${error instanceof Error ? error.message : "Erro desconhecido"
         }`
       );
+    }
+  }
+
+  async verifyNumber(params: { phone: string }): Promise<boolean> {
+    const { phone } = params;
+    if (!phone || phone === "") {
+      return false;
+    }
+
+    try {
+      const result = await fetch(
+        `${this.baseUrl}/contacts/phone-exists?instanceId=${this.instanceId}&phoneNumber=${phone}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${this.token}`,
+          }
+        }
+      );
+      const data = await result.json()
+      return data.exists === true;
+    } catch (error) {
+      console.log(error);
+      return false
+    }
+  }
+
+  async registerNotification(clientId: number, veiculoId: number) {
+    try {
+      return await prisma.notifiedClientes.create({
+        data: {
+          clientId,
+          veiculoId
+        }
+      })
+    } catch (error) {
+      console.log(error);
+      return null
     }
   }
 }

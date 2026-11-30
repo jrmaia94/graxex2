@@ -70,7 +70,6 @@ const CardCliente = ({ cliente }: { cliente: ClienteFull }) => {
               </div>
             ) : null}
           </Link>
-          <Checkbox onCheckedChange={notifyClient} checked={isNotifying} disabled={isPending} />
           <div className="flex gap-2">
             <NotifyClient cliente={cliente}>
               <AlertTriangleIcon />

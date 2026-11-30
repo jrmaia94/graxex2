@@ -4,6 +4,7 @@ import { z } from "zod";
 import { CreateCliente } from "./post-cliente";
 import { User } from "@prisma/client";
 import { UserFull } from "./get-users";
+import { revalidatePath } from "next/cache";
 
 export interface UpdateCliente extends CreateCliente {
   id: number;
@@ -38,6 +39,8 @@ export const updateCliente = async (cliente: UpdateCliente, user: UserFull) => {
           },
           data: data,
         });
+        revalidatePath("/contatar-clientes")
+        revalidatePath("/clientes")
         return updatedCliente;
       } catch (error) {
         throw error;

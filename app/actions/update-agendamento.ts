@@ -63,6 +63,7 @@ export const updatePartialAgendamento = async (data: {
   id: number;
   date: Date;
   paymentMethod?: string | null;
+  serviceProvidedByThirdParties: boolean;
 }) => {
   try {
     const updatedAgendamento = await prisma.agendamento.update({

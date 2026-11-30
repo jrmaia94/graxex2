@@ -49,7 +49,7 @@ export function NotifyClient({ children, cliente }: { children: React.ReactNode,
               <Input type="number" className="bg-white text-black" value={ciclo} onChange={(e) => setCiclo(Number(e.target.value))} />
             </div>
             <div className="flex flex-col items-center space-y-2 w-[70%] justify-between">
-              <Label htmlFor="tipo_replicacao">{replicarPara === "cliente" ? "Replicar apenas para o cliente" : "Replicar para cliente e todos os veículos vinculados"}</Label>
+              <Label htmlFor="tipo_replicacao">{replicarPara === "cliente" ? "Registrar para o cliente" : "Registrar para o cliente e replicar para todos os veículos vinculados"}</Label>
               <Switch className="bg-primary!" color="white" id="tipo_replicacao" checked={replicarPara === "veiculos"} onCheckedChange={(checked) => setReplicarPara(checked ? "veiculos" : "cliente")} />
             </div>
           </div>

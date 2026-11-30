@@ -69,7 +69,7 @@ export const createAgendamento = async (agendamento: any, user: UserFull) => {
 };
 
 export const createPartialAgendamento = async (
-  agendamento: Pick<Agendamento, "clienteId" | "date" | "paymentMethod">
+  agendamento: Pick<Agendamento, "clienteId" | "date" | "paymentMethod" | "serviceProvidedByThirdParties">
 ) => {
   return await prisma.agendamento.create({
     data: {
@@ -78,6 +78,7 @@ export const createPartialAgendamento = async (
       paid: false,
       serviceCompleted: agendamento.date,
       paymentMethod: agendamento.paymentMethod,
+      serviceProvidedByThirdParties: agendamento.serviceProvidedByThirdParties,
     },
     include: {
       veiculos: {

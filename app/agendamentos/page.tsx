@@ -30,23 +30,42 @@ const Agendamentos = () => {
     GroupedAgendamentos[]
   >([]);
   const [filterIsPaid, setFilterIsPaid] = useState<boolean>(false);
+  const [filterServiceProvidedByThirdParties, setFilterServiceProvidedByThirdParties] = useState<boolean>(false);
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     startTransition(() => {
-      setFilteredAgendamentos(() => groupAgendamentosByClient(agendamentos));
+      setFilteredAgendamentos(() => groupAgendamentosByClient(agendamentos.filter(e => !e.serviceProvidedByThirdParties)));
     });
   }, [agendamentos]);
 
   useEffect(() => {
-    filterIsPaid
-      ? setFilteredAgendamentos(() =>
-          groupAgendamentosByClient(
-            agendamentos.filter((e) => e.paid === false),
-          ),
-        )
-      : setFilteredAgendamentos(() => groupAgendamentosByClient(agendamentos));
-  }, [filterIsPaid, agendamentos]);
+    if (filterIsPaid && filterServiceProvidedByThirdParties) {
+      setFilteredAgendamentos(() =>
+        groupAgendamentosByClient(
+          agendamentos.filter((e) => !e.paid && e.serviceProvidedByThirdParties),
+        ),
+      )
+    } else if (filterIsPaid && !filterServiceProvidedByThirdParties) {
+      setFilteredAgendamentos(() =>
+        groupAgendamentosByClient(
+          agendamentos.filter((e) => !e.paid && !e.serviceProvidedByThirdParties),
+        ),
+      )
+    } else if (!filterIsPaid && filterServiceProvidedByThirdParties) {
+      setFilteredAgendamentos(() =>
+        groupAgendamentosByClient(
+          agendamentos.filter((e) => e.serviceProvidedByThirdParties),
+        ),
+      )
+    } else if (!filterIsPaid && !filterServiceProvidedByThirdParties) {
+      setFilteredAgendamentos(() =>
+        groupAgendamentosByClient(
+          agendamentos.filter((e) => !e.serviceProvidedByThirdParties),
+        ),
+      )
+    }
+  }, [filterServiceProvidedByThirdParties, filterIsPaid, agendamentos]);
 
   useEffect(() => {
     if (data?.user) {
@@ -81,13 +100,23 @@ const Agendamentos = () => {
               filterIsPaid={filterIsPaid}
             />
           </div>
-          <div className="flex justify-start items-center gap-2 mb-2">
-            <input
-              type="checkbox"
-              checked={filterIsPaid}
-              onChange={(e) => setFilterIsPaid(e.target.checked)}
-            />
-            <span>Mostrar apenas não pagos</span>
+          <div className="flex justify-start items-start md:items-center gap-1 md:gap-8 mb-2 flex-col md:flex-row">
+            <div className="flex gap-1">
+              <input
+                type="checkbox"
+                checked={filterIsPaid}
+                onChange={(e) => setFilterIsPaid(e.target.checked)}
+              />
+              <span>Mostrar apenas não pagos</span>
+            </div>
+            <div className="flex gap-1">
+              <input
+                type="checkbox"
+                checked={filterServiceProvidedByThirdParties}
+                onChange={(e) => setFilterServiceProvidedByThirdParties(e.target.checked)}
+              />
+              <span>Mostrar serviços prestados por terceiros</span>
+            </div>
             <Button
               variant="destructive"
               type="button"
@@ -108,7 +137,7 @@ const Agendamentos = () => {
             </Button>
           </div>
         </div>
-        <div className="flex flex-col gap-1 mt-[155px]">
+        <div className="flex flex-col gap-1 mt-[210px] md:mt-[155px]">
           <Accordion type="single" collapsible>
             {filteredAgendamentos.map((item) => (
               <AccordionItem
@@ -117,13 +146,13 @@ const Agendamentos = () => {
                 className={cn(
                   "bg-primary text-primary-foreground rounded-t-lg",
                   item.agendamentos.find((e) => e.paid === false) &&
-                    "bg-red-200",
+                  "bg-red-200",
                 )}
               >
                 <AccordionTrigger
                   className={cn(
                     item.agendamentos.find((e) => e.paid === false) &&
-                      "text-red-800",
+                    "text-red-800",
                     "px-2",
                   )}
                 >

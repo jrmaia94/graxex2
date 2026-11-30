@@ -4,6 +4,7 @@ import { z } from "zod";
 import { CreateVeiculo } from "./post-veiculo";
 import { User } from "@prisma/client";
 import { UserFull } from "./get-users";
+import { revalidatePath } from "next/cache";
 
 export interface UpdateVeiculo extends CreateVeiculo {
   id: number;
@@ -37,6 +38,7 @@ export const updateVeiculo = async (veiculo: UpdateVeiculo, user: UserFull) => {
             cliente: true,
           },
         });
+        revalidatePath("/contatar-clientes")
         return updatedVeiculo;
       } catch (error) {
         throw error;

@@ -71,21 +71,22 @@ model GrupoCliente {
 }
 
 model Cliente {
-  name            String               @unique
-  address         String?
-  phone           String?
-  imageUrl        String?
-  createdAt       DateTime             @default(now())
-  updatedAt       DateTime             @updatedAt
-  CPFCNPJ         String?
-  image           Bytes?
-  id              Int                  @id @default(autoincrement())
-  ciclo           Int                  @default(0)
-  notificarCiclo  Boolean              @default(false)
-  agendamentos    Agendamento[]
-  usuarios        UsuariosPorCliente[]
-  veiculos        Veiculo[]
-  WarningXCliente WarningXCliente[]
+  name             String               @unique
+  address          String?
+  phone            String?
+  imageUrl         String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  CPFCNPJ          String?
+  image            Bytes?
+  id               Int                  @id @default(autoincrement())
+  ciclo            Int                  @default(0)
+  notificarCiclo   Boolean              @default(false)
+  agendamentos     Agendamento[]
+  usuarios         UsuariosPorCliente[]
+  veiculos         Veiculo[]
+  WarningXCliente  WarningXCliente[]
+  notifiedClientes NotifiedClientes[]
 }
 
 model Veiculo {
@@ -108,21 +109,32 @@ model Veiculo {
   cliente               Cliente                   @relation(fields: [clienteId], references: [id])
   grupo                 GrupoCliente?             @relation(fields: [grupoId], references: [id])
   WarningXVeiculos      WarningXVeiculos[]
+  notifiedClientes      NotifiedClientes[]
+}
+
+model NotifiedClientes {
+  id        Int      @id @default(autoincrement())
+  clientId  Int
+  cliente   Cliente  @relation(fields: [clientId], references: [id])
+  veiculoId Int
+  veiculo   Veiculo  @relation(fields: [veiculoId], references: [id])
+  createdAt DateTime @default(now())
 }
 
 model Agendamento {
-  date             DateTime
-  createdAt        DateTime                  @default(now())
-  updatedAt        DateTime                  @updatedAt
-  serviceCompleted DateTime?
-  id               Int                       @id @default(autoincrement())
-  clienteId        Int
-  price            Float                     @default(0)
-  pricePerVeiculo  Json[]
-  paid             Boolean                   @default(false)
-  paymentMethod    String?
-  cliente          Cliente                   @relation(fields: [clienteId], references: [id])
-  veiculos         AgendamentosPorVeiculos[]
+  date                          DateTime
+  createdAt                     DateTime                  @default(now())
+  updatedAt                     DateTime                  @updatedAt
+  serviceCompleted              DateTime?
+  id                            Int                       @id @default(autoincrement())
+  clienteId                     Int
+  price                         Float                     @default(0)
+  pricePerVeiculo               Json[]
+  paid                          Boolean                   @default(false)
+  paymentMethod                 String?
+  cliente                       Cliente                   @relation(fields: [clienteId], references: [id])
+  serviceProvidedByThirdParties Boolean                   @default(false)
+  veiculos                      AgendamentosPorVeiculos[]
 }
 
 model AgendamentosPorVeiculos {

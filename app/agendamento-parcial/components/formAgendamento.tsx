@@ -83,6 +83,7 @@ import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import FormObs from "./formObs";
 import HandleVeiculo from "@/components/veiculos/handleVeiculo";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const FormSchema = z.object({
   id: z.number(),
@@ -93,6 +94,7 @@ const FormSchema = z.object({
     required_error: "Selecione uma data.",
   }),
   paymentMethod: z.string().optional(),
+  serviceProvidedByThirdParties: z.boolean().default(false),
 });
 
 interface FormAgendamentoProps {
@@ -139,6 +141,7 @@ export function FormAgendamento({ clientes, params }: FormAgendamentoProps) {
           id: agendamento.id,
           date: data.date,
           paymentMethod: data.paymentMethod ?? null,
+          serviceProvidedByThirdParties: data.serviceProvidedByThirdParties
         })
           .then((res: any) => {
             setAgendamento(res);
@@ -153,6 +156,7 @@ export function FormAgendamento({ clientes, params }: FormAgendamentoProps) {
           clienteId: data.clienteId,
           date: data.date,
           paymentMethod: data.paymentMethod ?? null,
+          serviceProvidedByThirdParties: data.serviceProvidedByThirdParties
         })
           .then((res) => {
             router.push(`/agendamento-parcial/${res.id}`);
@@ -238,6 +242,7 @@ export function FormAgendamento({ clientes, params }: FormAgendamentoProps) {
           clienteId: agendamento.clienteId,
           date: agendamento.date,
           paymentMethod: agendamento.paymentMethod ?? "",
+          serviceProvidedByThirdParties: agendamento.serviceProvidedByThirdParties
         });
         setIsSaveAgendamento(true);
       }
@@ -314,8 +319,8 @@ export function FormAgendamento({ clientes, params }: FormAgendamentoProps) {
                         >
                           {field.value
                             ? clientes.find(
-                                (cliente) => cliente.id === field.value
-                              )?.name
+                              (cliente) => cliente.id === field.value
+                            )?.name
                             : "Selecione um cliente"}
                           <ChevronsUpDown className="opacity-50" />
                         </Button>
@@ -398,6 +403,21 @@ export function FormAgendamento({ clientes, params }: FormAgendamentoProps) {
                 <FormMessage />
               </FormItem>
             )}
+          />
+          <FormField
+            control={form.control}
+            name="serviceProvidedByThirdParties"
+            render={({ field }) => {
+              return (
+                <FormItem className="flex flex-col">
+                  <FormLabel>Serviço Prestado por Terceiros</FormLabel>
+                  <FormControl>
+                    <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
           />
           <Button type="submit">{!!agendamento ? "Salvar" : "Criar"}</Button>
         </form>
@@ -512,8 +532,8 @@ export function FormAgendamento({ clientes, params }: FormAgendamentoProps) {
                         veiculo.ciclo > 0
                           ? veiculo.ciclo
                           : cliente.ciclo > 0
-                          ? cliente.ciclo
-                          : 25;
+                            ? cliente.ciclo
+                            : 25;
                       return (
                         <div
                           key={veiculo.id}
@@ -557,21 +577,21 @@ export function FormAgendamento({ clientes, params }: FormAgendamentoProps) {
                                 "text-xs",
                                 veiculo.lastAgendamento
                                   ? (Date.now() -
-                                      Date.parse(
-                                        veiculo.lastAgendamento.toString()
-                                      )) /
-                                      1000 /
-                                      60 /
-                                      60 /
-                                      24 >=
-                                      ciclo && "text-red-500"
+                                    Date.parse(
+                                      veiculo.lastAgendamento.toString()
+                                    )) /
+                                  1000 /
+                                  60 /
+                                  60 /
+                                  24 >=
+                                  ciclo && "text-red-500"
                                   : "text-red-500"
                               )}
                             >
                               {veiculo.lastAgendamento
                                 ? Intl.DateTimeFormat("pt-BR", {
-                                    dateStyle: "short",
-                                  }).format(veiculo.lastAgendamento)
+                                  dateStyle: "short",
+                                }).format(veiculo.lastAgendamento)
                                 : "Nunca foi atendido"}
                             </span>
                             <SheetClose asChild>
