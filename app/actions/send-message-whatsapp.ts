@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
 
 interface SendTextParams {
   clientId: number,
@@ -229,12 +230,14 @@ export class WApiService {
 
   async registerNotification(clientId: number, veiculoId: number) {
     try {
-      return await prisma.notifiedClientes.create({
+      const result = await prisma.notifiedClientes.create({
         data: {
           clientId,
           veiculoId
         }
       })
+      revalidatePath("/")
+      return result
     } catch (error) {
       console.log(error);
       return null

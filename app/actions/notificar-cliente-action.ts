@@ -1,9 +1,10 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
 
 export async function notificarCliente(notificar: boolean, clienteId: number) {
-  return await prisma.cliente.update({
+  const result = await prisma.cliente.update({
     where: {
       id: clienteId
     },
@@ -21,10 +22,12 @@ export async function notificarCliente(notificar: boolean, clienteId: number) {
       }
     }
   })
+  revalidatePath("/")
+  return result
 }
 
 export async function notificarVeiculo(notificar: boolean, veiculoId: number) {
-  return await prisma.veiculo.update({
+  const result = await prisma.veiculo.update({
     where: {
       id: veiculoId
     },
@@ -32,6 +35,8 @@ export async function notificarVeiculo(notificar: boolean, veiculoId: number) {
       notificarCiclo: notificar
     }
   })
+  revalidatePath("/")
+  return result
 }
 
 export async function atualizarCicloDeCliente(ciclo: number, clienteId: number, replicarParaVeiculos: boolean) {
@@ -40,5 +45,6 @@ export async function atualizarCicloDeCliente(ciclo: number, clienteId: number, 
   if (replicarParaVeiculos) {
     lastUpdate = await prisma.veiculo.updateMany({ where: { clienteId }, data: { ciclo } })
   }
+  revalidatePath("/")
   return { firstUpdate, lastUpdate }
 }

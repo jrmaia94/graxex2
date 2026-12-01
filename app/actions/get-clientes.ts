@@ -137,10 +137,14 @@ export const getFullClienteById = async (id: number, user: User) => {
 export const getClienteForNotify = async () => {
   const clientes = await prisma.cliente.findMany({
     where: {
-      notificarCiclo: true,
-      veiculos: {
-        some: {}
-      }
+      OR: [
+        { notificarCiclo: true },
+        {
+          veiculos: {
+            some: { notificarCiclo: true }
+          }
+        }
+      ]
       /* OR: [
         {
           ciclo: {
