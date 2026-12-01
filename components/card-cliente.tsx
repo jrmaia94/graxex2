@@ -3,31 +3,14 @@ import { AlertTriangleIcon, TruckIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { NotifyClient } from "./notify/notify-client";
-import { Input } from "./ui/input";
-import { Checkbox } from "./ui/checkbox";
-import { notificarCliente } from "@/app/actions/notificar-cliente-action";
-import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+import { SwitchNotify } from "./switch-notify-client";
 
 interface ClienteFull extends Cliente {
   veiculos: Veiculo[];
 }
 
 const CardCliente = ({ cliente }: { cliente: ClienteFull }) => {
-  const [isPending, startTransition] = useTransition();
-  const [isNotifying, setIsNotifying] = useState<boolean>(cliente.notificarCiclo);
-  function notifyClient(e: boolean) {
-    startTransition(async () => {
-      await notificarCliente(e, cliente.id).then((res) => {
-        setIsNotifying(res.notificarCiclo);
-        toast.success(`O cliente ${cliente.name} ${!res.notificarCiclo ? "não " : ""}será listado nas notificações!`);
-      }).catch((err) => {
-        console.log(err);
-        toast.error(`Ocorreu um erro ao atualizar os dados do cliente ${cliente.name}!`);
-      })
-    })
-  }
   return (
     <div className={cn("flex flex-row items-center gap-2 py-4 px-2")}>
       <div className="flex justify-between w-full">
@@ -70,6 +53,7 @@ const CardCliente = ({ cliente }: { cliente: ClienteFull }) => {
               </div>
             ) : null}
           </Link>
+          <SwitchNotify type="client" instanceId={cliente.id} clientName={cliente.name} notifying={cliente.notificarCiclo} />
           <div className="flex gap-2">
             <NotifyClient cliente={cliente}>
               <AlertTriangleIcon />

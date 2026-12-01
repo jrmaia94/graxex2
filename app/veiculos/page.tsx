@@ -34,6 +34,7 @@ import {
 import { DialogAgendamento } from "@/components/dialog-agendamento";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
+import { SwitchNotify } from "@/components/switch-notify-client";
 
 const PageVeiculos = () => {
   const { data }: { data: any } = useSession({
@@ -84,7 +85,8 @@ const PageVeiculos = () => {
             <Card key={veiculo.id}>
               <CardContent className="p-2 h-20 flex justify-between relative">
                 <CardVeiculo veiculo={veiculo} />
-                <div className="absolute top-1/2 -translate-y-1/2 right-0 flex flex-col justify-center gap-2 px-4">
+                <div className="absolute top-1/2 -translate-y-1/2 right-0 flex justify-center gap-2 px-4">
+                  <SwitchNotify type="vehicle" instanceId={veiculo.id} notifying={veiculo.notificarCiclo} />
                   <DropdownMenu modal>
                     <DropdownMenuTrigger>
                       <EllipsisIcon />
@@ -95,9 +97,10 @@ const PageVeiculos = () => {
                           <Button
                             size="xs"
                             variant="ghost"
-                            className="p-3 my-4 h-5 w-fit"
+                            className="p-3 my-4 h-5 w-fit gap-2"
                           >
                             <EyeIcon size={20} />
+                            Detalhes
                           </Button>
                         </DialogTrigger>
                         <DialogContent className="left-1/2 top-1/2 max-h-[600px] w-[90%] p-5">
@@ -112,12 +115,13 @@ const PageVeiculos = () => {
                       <Button
                         size="xs"
                         variant="ghost"
-                        className="p-3 my-4 h-5 w-fit"
+                        className="p-3 my-4 h-5 w-fit gap-2"
                         onClick={() =>
                           setIsDialogAgendamentoOpen(!isDialogAgendamentoOpen)
                         }
                       >
                         <WrenchIcon size={20} />
+                        + Serviço
                       </Button>
                       <DialogAgendamento
                         setIsOpen={setIsDialogAgendamentoOpen}
@@ -131,8 +135,9 @@ const PageVeiculos = () => {
                         className="p-3 my-4 h-5 w-fit"
                         asChild
                       >
-                        <Link href={`/dashboard/${veiculo.cliente.id}`}>
+                        <Link href={`/dashboard/${veiculo.cliente.id}`} className="gap-2">
                           <TruckIcon size={20} />
+                          Ver frota
                         </Link>
                       </Button>
                       <Separator className="bg-white/80" />
@@ -153,9 +158,10 @@ const PageVeiculos = () => {
                               });
                         }}
                         variant="ghost"
-                        className="p-3 my-4 h-5 w-fit text-red-600"
+                        className="p-3 my-4 h-5 w-fit text-red-600 gap-2"
                       >
                         <Trash2Icon size={20} />
+                        Excluir
                       </Button>
                     </DropdownMenuContent>
                   </DropdownMenu>

@@ -140,7 +140,7 @@ export default function ClientContactDashboard({ clientes }: { clientes: ClientT
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [singleTargetClient, setSingleTargetClient] = useState<VariacaoClientType | null>(null);
-  const defaultMessage = `E aí, blz?\nPassando pra te avisar que fizemos a última lubrificação há {{DIAS}} dias.\n\nSegue uma lista com o(s) veículo(s) que precisam de engraxamento.{{LIST}}\n\t* {{FABRICANTE_VEICULO}} - {{MODELO_VEICULO}}\n\t   Frota: {{FROTA_VEICULO}}\n\t   Placa: {{PLACA_VEICULO}}\n\t   {{DATA_ULT}} - {{DIAS}}\n\nBora engraxar?`
+  const defaultMessage = `E aí, blz?\nPassando pra te avisar que fizemos a última lubrificação há {{DIAS}} dias.\n\nVeículo(s):{{LIST}}\n\t* Modelo: {{FABRICANTE_VEICULO}} - {{MODELO_VEICULO}}\n\t  Frota: {{FROTA_VEICULO}}\n\t   Placa: {{PLACA_VEICULO}}\n\t   {{DATA_ULT}} - {{DIAS}}\n\nBora engraxar?`
   const defaultMessageWithoutVeiculos = `E aí, blz?\nPassando pra te avisar que fizemos a última lubrificação há {{DIAS}} dias.\n\nBora engraxar?`
   const [customMessage, setCustomMessage] = useState(defaultMessage);
   const [viewMessage, setViewMessage] = useState(buildMessage(defaultMessage, "Cliente", 99));
@@ -1121,12 +1121,7 @@ export default function ClientContactDashboard({ clientes }: { clientes: ClientT
               </div>
               <div className="bg-[url('/fundo_wpp.png')] flex w-full relative justify-end items-center">
                 <div className="w-full max-w-[450px] px-3 pr-5 bg-[#144d37] py-2 z-10 m-3 rounded-xl">
-                  <textarea
-                    ref={textareaRef}
-                    readOnly
-                    value={viewMessage}
-                    className="w-full resize-none p-0 m-0 text-sm bg-transparent focus:outline-none font-sans text-slate-200"
-                  />
+                  <div className="w-full p-0 m-0 text-sm bg-transparent font-sans text-slate-200 whitespace-pre-wrap">{viewMessage}</div>
                   <div className="absolute top-3 right-0 w-0 h-0 border-t-[15px] rounded-sm border-t-[#144d37] border-l-[15px] border-l-transparent border-r-[15px] border-r-transparent"></div>
                   <div className="absolute flex gap-1 bottom-4 right-5 z-20 text-xs text-slate-300">
                     {Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date())}

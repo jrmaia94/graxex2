@@ -8,6 +8,27 @@ export async function notificarCliente(notificar: boolean, clienteId: number) {
       id: clienteId
     },
     data: {
+      notificarCiclo: notificar,
+      veiculos: {
+        updateMany: {
+          where: {
+            notificarCiclo: { not: notificar }
+          },
+          data: {
+            notificarCiclo: notificar
+          }
+        }
+      }
+    }
+  })
+}
+
+export async function notificarVeiculo(notificar: boolean, veiculoId: number) {
+  return await prisma.veiculo.update({
+    where: {
+      id: veiculoId
+    },
+    data: {
       notificarCiclo: notificar
     }
   })

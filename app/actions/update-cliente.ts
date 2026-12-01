@@ -25,6 +25,7 @@ const dataSchema = z.object({
     .regex(/\+55\(\d{2}\)\d{5}\-\d{4}/gm)
     .nullable(),
   ciclo: z.number(),
+  notificarCiclo: z.boolean()
 });
 
 export const updateCliente = async (cliente: UpdateCliente, user: UserFull) => {

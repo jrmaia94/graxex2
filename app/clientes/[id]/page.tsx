@@ -15,14 +15,35 @@ import Loader from "@/components/loader";
 import HandleVeiculo from "@/components/veiculos/handleVeiculo";
 import { TruckIcon } from "lucide-react";
 import Link from "next/link";
-import { isValidPhoneNumber, validatePhone } from "@/lib/helpers";
+import { isValidPhoneNumber } from "@/lib/helpers";
 import { StatusBadge } from "@/components/badge-boolean";
+import { SwitchNotify } from "@/components/switch-notify-client";
 
 interface ClientePageProps {
   params: {
     id: string | number;
   };
 }
+
+interface FormState {
+  id: number;
+  name: string;
+  CPFCNPJ: string | null;
+  address: string | null;
+  phone: string | null;
+  ciclo: number;
+  notificarCiclo: boolean
+}
+
+const initialFormState: FormState = {
+  id: -1,
+  name: "",
+  CPFCNPJ: "",
+  address: "",
+  phone: "",
+  ciclo: 0,
+  notificarCiclo: false
+};
 
 const ClientePage = ({ params }: ClientePageProps) => {
   // Garantir que tenha usuário logado
@@ -33,44 +54,34 @@ const ClientePage = ({ params }: ClientePageProps) => {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const [cliente, setCliente] = useState<UpdateCliente>();
-
-  // Controle do formulário
-  const inputIDRef = useRef<any>(null);
-  const inputNameRef = useRef<any>(null);
-  const inputDocumentRef = useRef<any>(null);
-  const inputAddressRef = useRef<any>(null);
-  const inputPhoneRef = useRef<any>(null);
-  const inputFreqServiceRef = useRef<any>(null);
-  const inputFileRef = useRef<any>(null);
+  const [formData, setFormData] = useState<FormState>(initialFormState);
   const [typeOfDoc, setTypeOfDoc] = useState("cnpj");
-  const [maskDoc, setMaskDoc] = useState("999.999.999-99");
 
-  // Lida com a alternância da máscara do tipo de documento
-  const handleTypeDocument = (e: any) => {
-    e.target.value === "cpf" && setTypeOfDoc("cpf");
-    e.target.value === "cnpj" && setTypeOfDoc("cnpj");
+  const maskDoc =
+    typeOfDoc === "cpf" ? "999.999.999-99" : "99.999.999/9999-99";
+
+  // Limpa espaços e transforma "" em null
+  const clearFields = (field: string | null) => {
+    if (field === "" || !field) {
+      return null;
+    } else {
+      return field.trim().replace(/\s+/g, " ");
+    }
   };
 
   // Lida com o envio do formulário
   const handleSubmit = (e: any) => {
     e.preventDefault();
-    // Limpa espaços e transforma "" em null
-    const clearFields = (field: string) => {
-      if (field === "") {
-        return null;
-      } else {
-        return field.trim().replace(/\s+/g, " ");
-      }
-    };
 
     // Efetuando cadastro
     startTransition(() => {
       const cadCliente: CreateCliente = {
-        name: clearFields(inputNameRef.current?.value) || "",
-        address: clearFields(inputAddressRef.current?.value),
-        CPFCNPJ: clearFields(inputDocumentRef.current?.value),
-        phone: clearFields(inputPhoneRef.current?.value),
-        ciclo: parseInt(inputFreqServiceRef.current?.value) || 0,
+        name: clearFields(formData.name) || "",
+        address: clearFields(formData.address),
+        CPFCNPJ: clearFields(formData.CPFCNPJ),
+        phone: clearFields(formData.phone),
+        ciclo: Number(formData.ciclo) || 0,
+        notificarCiclo: formData.notificarCiclo,
         //image: inputFileRef.current?.value,
       };
 
@@ -111,53 +122,43 @@ const ClientePage = ({ params }: ClientePageProps) => {
             if (res) setCliente(res);
           })
           .catch((err) => {
+            console.log(err);
             toast.error(
               `Não foi possível encontrar o cliente com id ${params.id}!`
             );
           });
-
-        /* getClienteById(parseInt(params.id.toString()), data.user)
-            .then((res) => {
-              if (!res) toast.info("Cliente não encontrado!");
-              if (res) setCliente(res);
-              //console.log(res);
-            })
-            .catch((err) => {
-              console.log(err);
-            }); */
       }
     });
   }, [params, data]);
 
   // Atualiza inputs com os dados do cliente encontrado
   useEffect(() => {
+    if (!cliente) return;
     startTransition(() => {
-      if (cliente) {
-        cliente.CPFCNPJ && cliente.CPFCNPJ.length > 14
-          ? setTypeOfDoc("cnpj")
-          : setTypeOfDoc("cpf");
-        inputIDRef.current.value = cliente.id;
-        inputNameRef.current.value = cliente.name;
-        inputDocumentRef.current.value = cliente.CPFCNPJ || "";
-        inputAddressRef.current.value = cliente.address || "";
-        inputPhoneRef.current.value = cliente.phone || "";
-        inputFreqServiceRef.current.value = cliente.ciclo || 0;
-      }
+      const cleanDoc = cliente.CPFCNPJ || "";
+      const digitsOnly = cleanDoc.replace(/\D/g, "");
+      setTypeOfDoc(digitsOnly.length > 11 ? "cnpj" : "cpf");
+
+      const { id, address, ciclo, CPFCNPJ, name, notificarCiclo, phone } = cliente;
+
+      setFormData({
+        id,
+        address,
+        ciclo,
+        CPFCNPJ,
+        name,
+        notificarCiclo,
+        phone
+      })
     });
   }, [cliente]);
-
-  // Lida com a mascara do input CPF/CNPJ
-  useEffect(() => {
-    typeOfDoc === "cpf" && setMaskDoc("999.999.999-99");
-    typeOfDoc === "cnpj" && setMaskDoc("99.999.999/9999-99");
-  }, [typeOfDoc]);
 
   return (
     <div className="flex justify-center mt-[90px]">
       <div className="px-8 pt-8 w-full max-w-[600px]">
         {isPending && <Loader />}
         <form
-          onSubmit={() => { }}
+          onSubmit={handleSubmit}
           className="gap-4 flex flex-col bg-ring rounded-xl py-4 px-8 relative"
         >
           <Button
@@ -178,7 +179,7 @@ const ClientePage = ({ params }: ClientePageProps) => {
             <input
               readOnly
               disabled
-              ref={inputIDRef}
+              value={formData.id}
               type="text"
               className="h-8 bg-primary text-primary-foreground p-1 rounded-sm w-[100px]"
             />
@@ -187,17 +188,19 @@ const ClientePage = ({ params }: ClientePageProps) => {
             <label className="text-primary-foreground">Nome</label>
             <input
               required
-              ref={inputNameRef}
+              value={formData.name}
+              onChange={(e) => {
+                setFormData(prev => ({ ...prev, name: e.target.value }))
+              }}
               type="text"
               className="h-8 bg-primary text-primary-foreground p-1 rounded-sm"
             />
           </div>
           <div className="gap-1 flex flex-col">
-            <RadioGroup value={typeOfDoc} className="flex flex-row">
+            <RadioGroup value={typeOfDoc} onValueChange={(val) => setTypeOfDoc(val as "cpf" | "cnpj")} className="flex flex-row">
               <div className="flex items-center space-x-2">
                 <RadioGroupItem
                   className="text-primary-foreground border-primary-foreground"
-                  onClick={handleTypeDocument}
                   value="cpf"
                   id="cpf"
                 />
@@ -208,7 +211,6 @@ const ClientePage = ({ params }: ClientePageProps) => {
               <div className="flex items-center space-x-2">
                 <RadioGroupItem
                   className="text-primary-foreground border-primary-foreground"
-                  onClick={handleTypeDocument}
                   value="cnpj"
                   id="cnpj"
                 />
@@ -218,15 +220,21 @@ const ClientePage = ({ params }: ClientePageProps) => {
               </div>
             </RadioGroup>
             <InputMask
-              ref={inputDocumentRef}
+              value={formData.CPFCNPJ ?? ""}
               mask={maskDoc}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, CPFCNPJ: e.target.value }))
+              }
               className="h-8 bg-primary text-primary-foreground p-1 rounded-sm w-[160px]"
             />
           </div>
           <div className="flex flex-col">
             <label className="text-primary-foreground">Endereço</label>
             <input
-              ref={inputAddressRef}
+              value={formData.address ?? ""}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, address: e.target.value }))
+              }
               type="text"
               className="h-8 bg-primary text-primary-foreground p-1 rounded-sm"
             />
@@ -235,17 +243,30 @@ const ClientePage = ({ params }: ClientePageProps) => {
             <label className="text-primary-foreground">Telefone</label>
             <div className="flex gap-2 items-center">
               <InputMask
-                ref={inputPhoneRef}
+                value={formData.phone ?? ""}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, phone: e.target.value }))
+                }
                 mask="+55(99)99999-9999"
                 className="h-8 text-primary-foreground bg-primary p-1 rounded-sm w-[200px]"
               />
               <StatusBadge status={cliente?.phone ? isValidPhoneNumber(cliente.phone).then(res => res) : Promise.resolve("failure")} />
             </div>
           </div>
+          <div className="max-w-fit flex items-center gap-2 text-primary-foreground">
+            <SwitchNotify disabled={!cliente} type="client" instanceId={formData.id} notifying={formData.notificarCiclo} clientName={formData.name} />
+            Notificar cliente?
+          </div>
           <div className="flex flex-col">
             <label className="text-primary-foreground">Ciclo(dias)</label>
             <input
-              ref={inputFreqServiceRef}
+              value={formData.ciclo}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  ciclo: Number(e.target.value),
+                }))
+              }
               type="number"
               className="h-8 text-primary-foreground bg-primary p-1 rounded-sm w-full max-w-[80px]"
             />
@@ -254,7 +275,6 @@ const ClientePage = ({ params }: ClientePageProps) => {
             <label className="text-primary-foreground">Imagem</label>
             <Input
               disabled
-              ref={inputFileRef}
               type="file"
               className="h-8 text-primary-foreground bg-primary border-none p-1"
             />
@@ -262,14 +282,13 @@ const ClientePage = ({ params }: ClientePageProps) => {
           <div className="flex justify-between">
             <Button
               disabled={isPending}
-              onClick={handleSubmit}
               className="w-[100px] bg-primary"
               type="submit"
             >
               Salvar
             </Button>
             <HandleVeiculo>
-              <Button variant={"ghost"} className="text-primary bg-gray-800">
+              <Button type="button" variant={"ghost"} className="text-primary bg-gray-800">
                 Cadastrar veículo
               </Button>
             </HandleVeiculo>

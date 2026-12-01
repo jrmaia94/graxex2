@@ -9,6 +9,15 @@ interface SendTextParams {
   delayMessage?: number;
 }
 
+interface SendContactParams {
+  phone: string;
+  contactName: string;
+  contactPhone: string;
+  contactBusinessDescription?: string;
+  messageId?: string;
+  delayMessage?: number;
+}
+
 interface WApiResponse {
   success: boolean;
   status: number;
@@ -32,6 +41,71 @@ export class WApiService {
     }
   }
 
+  async sendContact(params: SendContactParams): Promise<WApiResponse> {
+    const { phone, contactName, contactPhone } = params;
+    if (!phone || !contactName || !contactPhone) {
+      throw new Error("Telefone, nome e telefone do contato são obrigatórios.");
+    }
+
+    const payload = {
+      phone,
+      contactName,
+      contactPhone,
+      delayMessage: 7
+    }
+
+    try {
+      const response = await fetch(
+        `${this.baseUrl}/message/send-contact?instanceId=${this.instanceId}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${this.token}`,
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(15000),
+          cache: "no-store",
+        }
+      );
+
+      const responseText = await response.text();
+
+      let data: unknown;
+
+      try {
+        data = responseText ? JSON.parse(responseText) : null;
+      } catch {
+        data = responseText;
+      }
+
+      if (!response.ok) {
+        return {
+          success: false,
+          status: response.status,
+          error:
+            typeof data === "object" && data !== null
+              ? JSON.stringify(data)
+              : String(data || response.statusText),
+        };
+      }
+      return {
+        success: true,
+        status: response.status,
+        data,
+      };
+    } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        throw new Error("Tempo limite excedido ao chamar a W-API.");
+      }
+
+      throw new Error(
+        `Erro ao conectar com a W-API: ${error instanceof Error ? error.message : "Erro desconhecido"
+        }`
+      );
+    }
+  }
+
   async sendText(params: SendTextParams): Promise<WApiResponse> {
     const { clientId, veiculos, phone, message, messageId, delayMessage = 5 } = params;
 
@@ -50,7 +124,7 @@ export class WApiService {
 
     const payload = {
       phone: "5564984429421",
-      message: message + phone,
+      message: "_*Graxinha - Assistente virtual:*_\n\n" + message + "\n\nClique no botão abaixo para falar com o Alex.",
       ...(messageId && { messageId }),
       ...(delayMessage !== undefined && { delayMessage }),
     };
@@ -95,6 +169,23 @@ export class WApiService {
         this.registerNotification(clientId, veiculoId);
       }
 
+
+      const resultContact = await this.sendContact({
+        phone: "5564984429421",
+        contactName: "Graxex Lubrificações",
+        contactPhone: "556492032083"
+      })
+
+      if (!resultContact.success) {
+        return {
+          success: false,
+          status: resultContact.status,
+          error:
+            typeof data === "object" && data !== null
+              ? JSON.stringify(data)
+              : String("Erro ao enviar contato. Obs.: A mensagem de texto foi enviada com sucesso"),
+        };
+      }
       return {
         success: true,
         status: response.status,

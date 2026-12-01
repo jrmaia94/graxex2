@@ -105,6 +105,7 @@ model Veiculo {
   ciclo                 Int                       @default(0)
   grupoId               Int?
   dataUltimoAtendimento DateTime?
+  notificarCiclo        Boolean                   @default(false)
   agendamentos          AgendamentosPorVeiculos[]
   cliente               Cliente                   @relation(fields: [clienteId], references: [id])
   grupo                 GrupoCliente?             @relation(fields: [grupoId], references: [id])

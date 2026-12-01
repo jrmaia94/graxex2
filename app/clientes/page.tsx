@@ -32,6 +32,9 @@ const Clientes = () => {
     deleteClienteById(id, data.user)
       .then((res) => {
         toast.success(`Cliente ${res.name} deletado com sucesso`);
+        setTimeout(() => {
+          window.location.reload();
+        }, 400);
       })
       .catch((err) => {
         console.log(err);
@@ -79,10 +82,10 @@ const Clientes = () => {
                 <div className="w-[100%]">
                   <CardCliente cliente={cliente} />
                 </div>
-                {/* <div className="w-[15%] flex flex-col items-center justify-end gap-5 px-4">
+                <div className="w-[15%] flex flex-col items-center justify-center gap-5">
                   <Dialog>
                     <DialogTrigger>
-                      <Button variant="ghost" className="p-0 m-0 h-5" asChild>
+                      <Button variant="ghost" className="p-0 m-0" asChild>
                         <Trash2Icon size={20} />
                       </Button>
                     </DialogTrigger>
@@ -104,7 +107,7 @@ const Clientes = () => {
                       </div>
                     </DialogContent>
                   </Dialog>
-                </div> */}
+                </div>
               </CardContent>
             </Card>
           ))}

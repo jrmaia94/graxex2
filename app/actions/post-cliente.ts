@@ -6,7 +6,7 @@ import { UserFull } from "./get-users";
 
 export type CreateCliente = Pick<
   Cliente,
-  "name" | "address" | "CPFCNPJ" | "phone" | "ciclo"
+  "name" | "address" | "CPFCNPJ" | "phone" | "ciclo" | "notificarCiclo"
 >;
 
 const dataSchema = z.object({

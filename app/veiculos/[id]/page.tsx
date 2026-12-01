@@ -16,6 +16,7 @@ import { ComboboxClientes } from "@/components/combox-cliente";
 import { getAllClientes } from "@/app/actions/get-clientes";
 import { VeiculoFull } from "@/app/page";
 import { getAllVeiculos } from "@/app/actions/get-veiculos";
+import { SwitchNotify } from "@/components/switch-notify-client";
 
 interface VeiculoPageProps {
   params: {
@@ -32,11 +33,42 @@ interface VeiculoFoto {
   numero_da_frota: string;
 }
 
+interface FormState {
+  id: number;
+  modelo: string;
+  fabricante: string | null;
+  cor: string | null;
+  placa: string;
+  frota: string | null;
+  notificarCiclo: boolean;
+  observacao: string | null;
+  nomeMotorista: string | null;
+  phoneMotorista: string | null;
+  numEixos: number;
+  ciclo: number;
+}
+
+const initialFormState: FormState = {
+  id: -1,
+  modelo: "",
+  fabricante: "",
+  cor: "",
+  placa: "",
+  frota: "",
+  notificarCiclo: false,
+  ciclo: 25,
+  nomeMotorista: "",
+  numEixos: 0,
+  observacao: "",
+  phoneMotorista: ""
+};
+
 const VeiculoPage = ({ params }: VeiculoPageProps) => {
   // Garantir que tenha usuário logado
   const { data }: { data: any } = useSession({
     required: true,
   });
+
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const [veiculo, setVeiculo] = useState<VeiculoFull>();
@@ -47,33 +79,37 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [selectedCliente, setSelectedCliente] = useState<number>(-1);
 
+  const [formData, setFormData] = useState<FormState>(initialFormState);
+
+
   const [isCreate, setIsCreate] = useState(false);
 
   // Controle do formulário
-  const inputIDRef = useRef<any>(null);
-  const inputModeloRef = useRef<any>(null);
-  const inputFabricanteRef = useRef<any>(null);
-  const inputPlacaRef = useRef<any>(null);
-  const inputCorRef = useRef<any>(null);
-  const selectEixosRef = useRef<any>(null);
-  const inputDocumentRef = useRef<any>(null);
-  const inputFrotaRef = useRef<any>(null);
-  const inputObsRef = useRef<any>(null);
-  const inputNomeMotoRef = useRef<any>(null);
-  const inputPhoneMotoRef = useRef<any>(null);
-  const inputFreqServicosRef = useRef<any>(null);
+  /*   const inputIDRef = useRef<any>(null);
+    const inputModeloRef = useRef<any>(null);
+    const inputFabricanteRef = useRef<any>(null);
+    const inputPlacaRef = useRef<any>(null);
+    const inputCorRef = useRef<any>(null);
+    const selectEixosRef = useRef<any>(null);
+    const inputDocumentRef = useRef<any>(null);
+    const inputFrotaRef = useRef<any>(null);
+    const inputObsRef = useRef<any>(null);
+    const inputNomeMotoRef = useRef<any>(null);
+    const inputPhoneMotoRef = useRef<any>(null);
+    const inputFreqServicosRef = useRef<any>(null); */
+
+  const clearFields = (field: string | null) => {
+    if (field === "" || !field) {
+      return null;
+    } else {
+      return field.trim().replace(/\s+/g, " ");
+    }
+  };
 
   // Lida com o envio do formulário
   const handleSubmit = (e: any) => {
     e.preventDefault();
     // Limpa espaços e transforma "" em null
-    const clearFields = (field: string) => {
-      if (field === "") {
-        return null;
-      } else {
-        return field.trim().replace(/\s+/g, " ");
-      }
-    };
 
     // Efetuando cadastro
     startTransition(() => {
@@ -90,43 +126,45 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
         | "phoneMotorista"
         | "placa"
         | "ciclo"
+        | "notificarCiclo"
       > = {
         clienteId: selectedCliente,
-        modelo: clearFields(inputModeloRef.current?.value) || "",
-        fabricante: clearFields(inputFabricanteRef.current?.value),
-        placa: clearFields(inputPlacaRef.current?.value)?.toUpperCase() || "",
-        cor: clearFields(inputCorRef.current.value),
-        frota: clearFields(inputFrotaRef.current.value),
-        observacao: clearFields(inputObsRef.current.value),
-        nomeMotorista: inputNomeMotoRef.current.value,
-        phoneMotorista: inputPhoneMotoRef.current.value,
-        numEixos: parseInt(selectEixosRef.current?.value),
-        ciclo: parseInt(inputFreqServicosRef.current?.value) || 0,
+        modelo: clearFields(formData.modelo) || "",
+        fabricante: clearFields(formData.fabricante),
+        placa: clearFields(formData.placa)?.toUpperCase() || "",
+        cor: clearFields(formData.cor),
+        frota: clearFields(formData.frota),
+        observacao: clearFields(formData.observacao),
+        nomeMotorista: clearFields(formData.nomeMotorista),
+        phoneMotorista: clearFields(formData.phoneMotorista),
+        numEixos: formData.numEixos,
+        ciclo: formData.ciclo,
+        notificarCiclo: formData.notificarCiclo
       };
 
       params.id === "create"
         ? data?.user &&
-          createVeiculo(cadVeiculo, data.user)
-            .then((res) => {
-              toast.success("Veículo cadastrado com sucesso!");
-              router.push(`/veiculos/${res.id}`);
-            })
-            .catch((err) => {
-              console.log(err);
-              toast.error("Erro ao cadastrar cliente!");
-            })
+        createVeiculo(cadVeiculo, data.user)
+          .then((res) => {
+            toast.success("Veículo cadastrado com sucesso!");
+            router.push(`/veiculos/${res.id}`);
+          })
+          .catch((err) => {
+            console.log(err);
+            toast.error("Erro ao cadastrar cliente!");
+          })
         : data?.user &&
-          updateVeiculo(
-            { id: parseInt(params.id.toString()), ...cadVeiculo },
-            data.user
-          )
-            .then((res) => {
-              toast.success("Veículo atualizado!");
-            })
-            .catch((err) => {
-              console.log(err);
-              toast.error("Erro ao atualizar o veículo!");
-            });
+        updateVeiculo(
+          { id: parseInt(params.id.toString()), ...cadVeiculo },
+          data.user
+        )
+          .then((res) => {
+            toast.success("Veículo atualizado!");
+          })
+          .catch((err) => {
+            console.log(err);
+            toast.error("Erro ao atualizar o veículo!");
+          });
     });
   };
 
@@ -175,8 +213,8 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
           localVeiculo
             ? setVeiculo(localVeiculo)
             : toast.error(
-                `Não foi possível encontrar o veiculo com id ${params.id}!`
-              );
+              `Não foi possível encontrar o veiculo com id ${params.id}!`
+            );
         } else {
           setIsCreate(true);
         }
@@ -187,18 +225,22 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
   useEffect(() => {
     if (veiculo) {
       startTransition(() => {
-        inputIDRef.current.value = veiculo.id;
+        const { ciclo, cor, fabricante, modelo, nomeMotorista, numEixos, observacao, phoneMotorista, placa, frota, id, notificarCiclo, } = veiculo
         setSelectedCliente(veiculo.clienteId);
-        inputModeloRef.current.value = veiculo.modelo;
-        inputFabricanteRef.current.value = veiculo.fabricante;
-        inputPlacaRef.current.value = veiculo.placa;
-        inputCorRef.current.value = veiculo.cor;
-        selectEixosRef.current.value = veiculo.numEixos;
-        inputFrotaRef.current.value = veiculo.frota;
-        inputObsRef.current.value = veiculo.observacao;
-        inputNomeMotoRef.current.value = veiculo.nomeMotorista;
-        inputPhoneMotoRef.current.value = veiculo.phoneMotorista || "";
-        inputFreqServicosRef.current.value = veiculo.ciclo || 0;
+        setFormData({
+          id,
+          ciclo,
+          modelo,
+          notificarCiclo,
+          numEixos,
+          placa,
+          cor,
+          fabricante,
+          frota,
+          nomeMotorista,
+          observacao,
+          phoneMotorista
+        })
       });
     }
   }, [veiculo]);
@@ -208,12 +250,15 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
   useEffect(() => {
     veiculoFoto &&
       startTransition(() => {
-        inputModeloRef.current.value = veiculoFoto?.modelo;
-        inputFabricanteRef.current.value =
-          veiculoFoto?.fabricante.toUpperCase();
-        inputPlacaRef.current.value = veiculoFoto?.placa;
-        inputCorRef.current.value = veiculoFoto?.cor;
-        inputFrotaRef.current.value = veiculoFoto?.numero_da_frota;
+        const { cor, modelo, numero_da_frota, placa } = veiculoFoto
+        setFormData((prev) => ({
+          ...prev,
+          modelo,
+          fabricante: veiculoFoto.fabricante.toUpperCase(),
+          placa,
+          cor,
+          frota: numero_da_frota
+        }))
       });
   }, [veiculoFoto]);
 
@@ -231,7 +276,7 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
             <input
               readOnly
               disabled
-              ref={inputIDRef}
+              value={formData.id}
               type="text"
               className="h-8 bg-primary text-primary-foreground p-1 rounded-sm w-[100px]"
             />
@@ -263,7 +308,8 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
           <div className="flex flex-col">
             <label className="text-primary-foreground">Fabricante</label>
             <input
-              ref={inputFabricanteRef}
+              value={formData.fabricante ?? ""}
+              onChange={(e) => setFormData((prev) => ({ ...prev, fabricante: e.target.value }))}
               type="text"
               className="h-8 bg-primary text-primary-foreground p-1 rounded-sm"
               list="list-fabricante"
@@ -279,7 +325,8 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
             <input
               list="list-modelos"
               required
-              ref={inputModeloRef}
+              value={formData.modelo ?? ""}
+              onChange={(e) => setFormData((prev) => ({ ...prev, modelo: e.target.value }))}
               type="text"
               className="h-8 bg-primary text-primary-foreground p-1 rounded-sm"
             />
@@ -293,28 +340,28 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
             <div className="flex flex-col">
               <label className="text-primary-foreground">Placa</label>
               <InputMask
-                ref={inputPlacaRef}
+                value={formData.placa ?? ""}
                 mask="aaa-9*99"
                 className="h-8 text-primary-foreground bg-primary p-1 rounded-sm w-full max-w-[150px]"
-                onBlur={(e) =>
-                  (e.target.value = e.target.value.toString().toUpperCase())
-                }
+                onBlur={(e) => setFormData((prev) => ({ ...prev, placa: e.target.value.toUpperCase() }))}
               />
             </div>
             <div className="flex flex-col">
               <label className="text-primary-foreground">Cor</label>
               <input
-                ref={inputCorRef}
                 type="text"
                 className="h-8 bg-primary text-primary-foreground p-1 rounded-sm w-[60px]"
+                value={formData.cor ?? ""}
+                onChange={(e) => setFormData((prev) => ({ ...prev, cor: e.target.value }))}
               />
             </div>
             <div className="flex flex-col">
               <label className="text-primary-foreground">Frota</label>
               <input
-                ref={inputFrotaRef}
                 type="text"
                 className="h-8 bg-primary text-primary-foreground p-1 rounded-sm w-[70px]"
+                value={formData.frota ?? ""}
+                onChange={(e) => setFormData((prev) => ({ ...prev, frota: e.target.value }))}
               />
             </div>
           </div>
@@ -322,9 +369,10 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
             <div className="flex flex-col">
               <label className="text-primary-foreground">Obs</label>
               <input
-                ref={inputObsRef}
                 type="text"
                 className="h-8 bg-primary text-primary-foreground p-1 rounded-sm w-full"
+                value={formData.observacao ?? ""}
+                onChange={(e) => setFormData((prev) => ({ ...prev, observacao: e.target.value }))}
               />
             </div>
             <div className="flex flex-col">
@@ -333,7 +381,8 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
                 className="text-primary-foreground h-8 p-1 rounded-sm w-[100px]"
                 name="eixos"
                 id="eixos"
-                ref={selectEixosRef}
+                value={formData.numEixos ?? 2}
+                onChange={(e) => setFormData((prev) => ({ ...prev, numEixos: parseInt(e.target.value) }))}
               >
                 <option value={2}>2</option>
                 <option value={3}>3</option>
@@ -352,7 +401,8 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
                 Nome do motorista
               </label>
               <input
-                ref={inputNomeMotoRef}
+                value={formData.nomeMotorista ?? ""}
+                onChange={(e) => setFormData((prev) => ({ ...prev, nomeMotorista: e.target.value }))}
                 type="text"
                 className="h-8 bg-primary text-primary-foreground p-1 rounded-sm max-w-[250px] w-full"
               />
@@ -362,18 +412,25 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
                 Telefone do motorista
               </label>
               <InputMask
-                ref={inputPhoneMotoRef}
+                value={formData.phoneMotorista ?? ""}
+                onChange={(e) => setFormData((prev) => ({ ...prev, phoneMotorista: e.target.value }))}
                 mask="+55(99)99999-9999"
                 className="h-8 text-primary-foreground bg-primary p-1 rounded-sm max-w-[200px] w-full"
               />
             </div>
           </div>
+          <div className="max-w-fit flex items-center gap-2 text-primary-foreground">
+            <SwitchNotify type="vehicle" instanceId={formData.id} notifying={formData.notificarCiclo} disabled={!veiculo} />
+            Notificar veículo?
+          </div>
+
           <div className="flex flex-col">
             <label className="text-primary-foreground">Ciclo(dias)</label>
             <input
-              ref={inputFreqServicosRef}
               type="number"
               className="h-8 bg-primary text-primary-foreground p-1 rounded-sm max-w-[80px] w-full"
+              value={formData.ciclo ?? ""}
+              onChange={(e) => setFormData((prev) => ({ ...prev, ciclo: Number(e.target.value) }))}
             />
           </div>
           <div className="flex gap-10 items-center">
