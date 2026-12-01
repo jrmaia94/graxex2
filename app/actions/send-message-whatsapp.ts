@@ -123,8 +123,8 @@ export class WApiService {
     }
 
     const payload = {
-      phone: "5564984429421",
-      message: "_*Graxinha - Assistente virtual:*_\n\n" + message + "\n\nClique no botão abaixo para falar com o Alex.",
+      phone: phone,
+      message: "_*Graxinha - Assistente virtual:*_\n\n" + message + "\n\nClique no contato abaixo para falar com o Alex.",
       ...(messageId && { messageId }),
       ...(delayMessage !== undefined && { delayMessage }),
     };
@@ -171,7 +171,7 @@ export class WApiService {
 
 
       const resultContact = await this.sendContact({
-        phone: "5564984429421",
+        phone: phone,
         contactName: "Graxex Lubrificações",
         contactPhone: "556492032083"
       })

@@ -31,7 +31,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { StatusBadge } from "../badge-boolean";
 import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
-import { clientsWithValidatedPhones } from "@/app/contatar-clientes/page";
+import { clientsWithValidatedPhones } from "@/app/actions/validatePhones";
 
 type removeItemProps = {
   id: number,
