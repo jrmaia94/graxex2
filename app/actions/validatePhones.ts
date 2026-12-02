@@ -1,32 +1,32 @@
 import { getClienteForNotify } from "./get-clientes"
 import { WApiService } from "./send-message-whatsapp"
 
+const wApi = new WApiService()
 
 export async function clientsWithValidatedPhones(clientes: Awaited<ReturnType<typeof getClienteForNotify>>) {
-  const wApi = new WApiService()
-
   return await Promise.all(clientes.map(async (c) => {
     const veiculosComValidacaoDeTelefone = []
     const veiculosComTelefone = c.veiculos.filter(v => v.phoneMotorista && v.phoneMotorista !== "")
     const veiculosSemTelefone = c.veiculos.filter(v => !v.phoneMotorista || v.phoneMotorista === "")
     if (veiculosComTelefone.length > 0) {
-      veiculosComValidacaoDeTelefone.push(...veiculosComTelefone.map(async (v) => ({
-        ...v,
-        isValidPhone: await wApi.verifyNumber({ phone: v.phoneMotorista ?? "" })
-      })))
+      for (const v of veiculosComTelefone) {
+        const isValidPhone = await wApi.verifyNumber({ phone: v.phoneMotorista ?? "" })
+        veiculosComValidacaoDeTelefone.push({ ...v, isValidPhone })
+      }
     }
     if (veiculosSemTelefone.length > 0) {
-      veiculosSemTelefone.forEach(v => {
+      for (const v of veiculosSemTelefone) {
         veiculosComValidacaoDeTelefone.push({
           ...v,
           isValidPhone: false
         })
-      })
+      }
     }
+    const isValidPhoneOfClient = await wApi.verifyNumber({ phone: c.phone ?? "" })
     return ({
       ...c,
-      isValidPhone: await wApi.verifyNumber({ phone: c.phone ?? "" }),
-      veiculos: await Promise.all(veiculosComValidacaoDeTelefone)
+      isValidPhone: isValidPhoneOfClient,
+      veiculos: [...veiculosComValidacaoDeTelefone]
     })
   }))
 }

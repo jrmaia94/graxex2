@@ -135,37 +135,9 @@ export const getFullClienteById = async (id: number, user: User) => {
 };
 
 export const getClienteForNotify = async () => {
-  const clientes = await prisma.cliente.findMany({
+  const clientesWithNotifications = await prisma.cliente.findMany({
     where: {
-      OR: [
-        { notificarCiclo: true },
-        {
-          veiculos: {
-            some: { notificarCiclo: true }
-          }
-        }
-      ]
-      /* OR: [
-        {
-          ciclo: {
-            gt: 0
-          }
-        },
-        {
-          AND: [
-            { ciclo: 0 },
-            {
-              veiculos: {
-                some: {
-                  ciclo: {
-                    gt: 0
-                  }
-                }
-              }
-            }
-          ]
-        }
-      ] */
+      notificarCiclo: true
     },
     include: {
       veiculos: {
@@ -180,7 +152,33 @@ export const getClienteForNotify = async () => {
       }
     }
   })
-  return clientes
+  const clientesWithVeiculosWithNotification = await prisma.cliente.findMany({
+    where: {
+      notificarCiclo: false,
+      veiculos: {
+        some: {
+          notificarCiclo: true
+        }
+      }
+    },
+    include: {
+      veiculos: {
+        where: {
+          notificarCiclo: true
+        },
+        include: {
+          agendamentos: {
+            include: {
+              agendamento: true
+            }
+          },
+          notifiedClientes: true
+        }
+      }
+    }
+  })
+
+  return [...clientesWithNotifications, ...clientesWithVeiculosWithNotification]
 }
 
 /* export const getAgendamentosFinalizados = async () => {

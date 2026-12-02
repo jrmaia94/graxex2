@@ -216,13 +216,13 @@ export default function ClientContactDashboard({ clientes }: { clientes: ClientT
             v.veiculo.placa.toLowerCase().includes(searchTerm.toLowerCase())
         );
 
-      const atraso = client.veiculos[0].diasDesdeUltAtend;
+      const atrasos = client.veiculos.map((v) => v.diasDesdeUltAtend);
       let matchesDelay = true;
 
-      if (delayFilter === "1-15") matchesDelay = atraso >= 1 && atraso <= 15;
-      else if (delayFilter === "16-30") matchesDelay = atraso >= 16 && atraso <= 30;
-      else if (delayFilter === "31-60") matchesDelay = atraso >= 31 && atraso <= 60;
-      else if (delayFilter === "60+") matchesDelay = atraso > 60;
+      if (delayFilter === "1-15") matchesDelay = atrasos.some((a) => a >= 1 && a <= 15);
+      else if (delayFilter === "16-30") matchesDelay = atrasos.some((a) => a >= 16 && a <= 30);
+      else if (delayFilter === "31-60") matchesDelay = atrasos.some((a) => a >= 31 && a <= 60);
+      else if (delayFilter === "60+") matchesDelay = atrasos.some((a) => a > 60);
 
       return matchesSearch && matchesDelay;
     });
@@ -799,7 +799,6 @@ export default function ClientContactDashboard({ clientes }: { clientes: ClientT
                   filteredClients.map((client, i) => {
                     const isSelected = selectedClients.includes(client.id);
                     const isExpanded = expandedClients.includes(client.id);
-
                     return (
                       <React.Fragment key={client.id}>
                         <tr
@@ -871,30 +870,35 @@ export default function ClientContactDashboard({ clientes }: { clientes: ClientT
                                   <Car className="w-3.5 h-3.5" /> Veículos Registrados ({client.veiculos.length})
                                 </div>
                                 <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                                  {client.veiculos.map((item) => (
-                                    <div key={item.veiculo.id} className="py-2 flex items-center justify-between text-xs">
-                                      <Link href={"/veiculos/" + item.veiculo.id} target="_blank" className="flex items-center gap-3">
-                                        <span className="font-mono bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded font-semibold">
-                                          {item.veiculo.placa}
-                                        </span>
-                                        <span className="text-slate-800 dark:text-slate-200 font-medium">{item.veiculo.fabricante} - {item.veiculo.modelo}</span>
-                                      </Link>
-                                      <div className="flex items-center gap-6">
-                                        <span className={cn("text-slate-500", item.veiculo.isValidPhone ? "text-emerald-300" : "text-red-300")}>
-                                          {item.veiculo.nomeMotorista}
-                                        </span>
-                                        <span className={cn("text-slate-500", item.veiculo.isValidPhone ? "text-emerald-300" : "text-red-300")}>
-                                          {item.veiculo.phoneMotorista}
-                                        </span>
-                                        <span className="text-slate-500">
-                                          {renderDelayBadge({ days: item.diasDesdeUltAtend, ciclo: item.ciclo })}
-                                        </span>
-                                        <span className="font-mono text-slate-700 dark:text-slate-300">
-                                          Ciclo: <strong className="text-slate-800 dark:text-slate-200 font-mono">{item.ciclo} dias</strong>
-                                        </span>
+                                  {client.veiculos.map((item) => {
+                                    if (item.veiculo.placa === 'BXJ-1C91') {
+                                      console.log(item);
+                                    }
+                                    return (
+                                      <div key={item.veiculo.id} className="py-2 flex items-center justify-between text-xs">
+                                        <Link href={"/veiculos/" + item.veiculo.id} target="_blank" className="flex items-center gap-3">
+                                          <span className="font-mono bg-slate-100 dark:bg-gray-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded font-semibold">
+                                            {item.veiculo.placa}
+                                          </span>
+                                          <span className="text-slate-800 dark:text-slate-200 font-medium">{item.veiculo.fabricante} - {item.veiculo.modelo}</span>
+                                        </Link>
+                                        <div className="flex items-center gap-6">
+                                          <span className={cn("text-slate-500", item.veiculo.isValidPhone ? "text-emerald-300" : "text-red-300")}>
+                                            {item.veiculo.nomeMotorista}
+                                          </span>
+                                          <span className={cn("text-slate-500", item.veiculo.isValidPhone ? "text-emerald-300" : "text-red-300")}>
+                                            {item.veiculo.phoneMotorista}
+                                          </span>
+                                          <span className="text-slate-500">
+                                            {renderDelayBadge({ days: item.diasDesdeUltAtend, ciclo: item.ciclo })}
+                                          </span>
+                                          <span className="font-mono text-slate-700 dark:text-slate-300">
+                                            Ciclo: <strong className="text-slate-800 dark:text-slate-200 font-mono">{item.ciclo} dias</strong>
+                                          </span>
+                                        </div>
                                       </div>
-                                    </div>
-                                  ))}
+                                    )
+                                  })}
                                 </div>
                               </div>
                             </td>
