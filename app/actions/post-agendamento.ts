@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { UserFull } from "./get-users";
 import { Agendamento } from "@prisma/client";
+import { revalidatePath } from "next/cache";
 
 const dataSchema = z.object({
   clienteId: z.number(),
@@ -56,6 +57,7 @@ export const createAgendamento = async (agendamento: any, user: UserFull) => {
         const createdAgendamento = await prisma.agendamento.create({
           data: data,
         });
+        revalidatePath("/")
         return createdAgendamento;
       } catch (error) {
         throw error;
@@ -71,7 +73,7 @@ export const createAgendamento = async (agendamento: any, user: UserFull) => {
 export const createPartialAgendamento = async (
   agendamento: Pick<Agendamento, "clienteId" | "date" | "paymentMethod" | "serviceProvidedByThirdParties">
 ) => {
-  return await prisma.agendamento.create({
+  const result = await prisma.agendamento.create({
     data: {
       clienteId: agendamento.clienteId,
       date: agendamento.date,
@@ -89,4 +91,6 @@ export const createPartialAgendamento = async (
       cliente: true,
     },
   });
+  revalidatePath("/")
+  return result
 };

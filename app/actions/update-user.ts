@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { UserFull } from "./get-users";
+import { revalidatePath } from "next/cache";
 
 export const updateUser = async (data: UserFull, user: UserFull) => {
   if (user) {
@@ -16,6 +17,7 @@ export const updateUser = async (data: UserFull, user: UserFull) => {
           typeUser: data.typeUser,
         },
       });
+      revalidatePath("/")
       return user;
     } else {
       throw Error("Usuário não autorizado");

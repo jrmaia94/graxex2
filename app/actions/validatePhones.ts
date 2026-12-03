@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache"
 import { getClienteForNotify } from "./get-clientes"
 import { WApiService } from "./send-message-whatsapp"
 
@@ -23,6 +24,7 @@ export async function clientsWithValidatedPhones(clientes: Awaited<ReturnType<ty
       }
     }
     const isValidPhoneOfClient = await wApi.verifyNumber({ phone: c.phone ?? "" })
+    revalidatePath("/")
     return ({
       ...c,
       isValidPhone: isValidPhoneOfClient,

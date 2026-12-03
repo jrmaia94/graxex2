@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { UserFull } from "./get-users";
+import { revalidatePath } from "next/cache";
 
 export const deleteVeiculoById = (id: number, user: UserFull) => {
   if (user.perfil && user.accessLevel.delete) {
@@ -12,6 +13,7 @@ export const deleteVeiculoById = (id: number, user: UserFull) => {
           id: id,
         },
       });
+      revalidatePath("/")
       return veiculoDeleted;
     } catch (error) {
       throw error;

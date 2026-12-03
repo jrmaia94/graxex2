@@ -38,6 +38,7 @@ export const updateVeiculo = async (veiculo: UpdateVeiculo, user: UserFull) => {
             cliente: true,
           },
         });
+        revalidatePath("/")
         revalidatePath("/contatar-clientes")
         return updatedVeiculo;
       } catch (error) {

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { Cliente } from "@prisma/client";
 import { z } from "zod";
 import { UserFull } from "./get-users";
+import { revalidatePath } from "next/cache";
 
 export type CreateCliente = Pick<
   Cliente,
@@ -32,6 +33,7 @@ export const createCliente = async (cliente: CreateCliente, user: UserFull) => {
         const createdCliente = await prisma.cliente.create({
           data: cliente,
         });
+        revalidatePath("/")
         return createdCliente;
       } catch (error) {
         throw error;

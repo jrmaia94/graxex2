@@ -44,6 +44,7 @@ export const createVeiculo = async (veiculo: CreateVeiculo, user: UserFull) => {
             cliente: true,
           },
         });
+        revalidatePath("/")
         revalidatePath("/veiculos");
         revalidatePath("/dashboard");
         revalidatePath("/dashboard/id");

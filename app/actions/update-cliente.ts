@@ -40,6 +40,7 @@ export const updateCliente = async (cliente: UpdateCliente, user: UserFull) => {
           },
           data: data,
         });
+        revalidatePath("/")
         revalidatePath("/contatar-clientes")
         revalidatePath("/clientes")
         return updatedCliente;

@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { UserFull } from "./get-users";
+import { revalidatePath } from "next/cache";
 
 export const deleteAgendamentoById = async (id: number, user: UserFull) => {
   if (user.perfil && user.accessLevel.delete) {
@@ -15,9 +16,11 @@ export const deleteAgendamentoById = async (id: number, user: UserFull) => {
 
         const agendamentoDeleted = await prisma.agendamento.delete({
           where: {
-            id: id,
+            id
           },
         });
+
+        revalidatePath("/")
 
         return agendamentoDeleted;
       } catch (error) {

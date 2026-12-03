@@ -47,6 +47,8 @@ export const updateAgendamento = async (
           },
         });
 
+        revalidatePath("/")
+
         return updatedAgendamento;
       } catch (error) {
         throw error;
@@ -79,6 +81,8 @@ export const updatePartialAgendamento = async (data: {
         },
       },
     });
+
+    revalidatePath("/")
 
     return updatedAgendamento;
   } catch (error) {
@@ -114,6 +118,7 @@ export const addVeiculoToAgendamento = async (
         },
       },
     });
+    revalidatePath("/")
     revalidatePath("/agendamento-parcial");
     revalidatePath("/agendamento-parcial/id");
     return { veiculoAdded, agendamentoUpdated };
