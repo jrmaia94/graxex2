@@ -2,8 +2,7 @@
 import { Button } from "@/components/ui/button";
 import InputMask from "react-input-mask";
 import { useSession } from "next-auth/react";
-import { useContext, useEffect, useRef, useState, useTransition } from "react";
-
+import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { updateVeiculo } from "@/app/actions/update-veiculo";
@@ -17,6 +16,8 @@ import { getAllClientes } from "@/app/actions/get-clientes";
 import { VeiculoFull } from "@/app/page";
 import { getAllVeiculos } from "@/app/actions/get-veiculos";
 import { SwitchNotify } from "@/components/switch-notify-client";
+import { StatusBadge } from "@/components/badge-boolean";
+import { isValidPhoneNumber } from "@/lib/helpers";
 
 interface VeiculoPageProps {
   params: {
@@ -343,7 +344,7 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
                 value={formData.placa ?? ""}
                 mask="aaa-9*99"
                 className="h-8 text-primary-foreground bg-primary p-1 rounded-sm w-full max-w-[150px]"
-                onBlur={(e) => setFormData((prev) => ({ ...prev, placa: e.target.value.toUpperCase() }))}
+                onChange={(e) => setFormData((prev) => ({ ...prev, placa: e.target.value.toUpperCase() }))}
               />
             </div>
             <div className="flex flex-col">
@@ -411,12 +412,15 @@ const VeiculoPage = ({ params }: VeiculoPageProps) => {
               <label className="text-primary-foreground">
                 Telefone do motorista
               </label>
-              <InputMask
-                value={formData.phoneMotorista ?? ""}
-                onChange={(e) => setFormData((prev) => ({ ...prev, phoneMotorista: e.target.value }))}
-                mask="+55(99)99999-9999"
-                className="h-8 text-primary-foreground bg-primary p-1 rounded-sm max-w-[200px] w-full"
-              />
+              <div className="flex gap-2 items-center">
+                <InputMask
+                  value={formData.phoneMotorista ?? ""}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, phoneMotorista: e.target.value }))}
+                  mask="+55(99)99999-9999"
+                  className="h-8 text-primary-foreground bg-primary p-1 rounded-sm max-w-[200px] w-full"
+                />
+                <StatusBadge status={formData.phoneMotorista ? isValidPhoneNumber(formData.phoneMotorista).then(res => res) : Promise.resolve("failure")} />
+              </div>
             </div>
           </div>
           <div className="max-w-fit flex items-center gap-2 text-primary-foreground">

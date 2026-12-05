@@ -14,7 +14,7 @@ export function validatePhone(phone: string): { valid: boolean, formattedPhone?:
 }
 
 
-export const isValidPhoneNumber = (phone: string): Promise<"success" | "failure" | "loading"> => {//Valida se existe wpp e retorna true ou false
+export const isValidPhoneNumber = async (phone: string): Promise<"success" | "failure" | "loading"> => {//Valida se existe wpp e retorna true ou false
 
   const { valid, formattedPhone } = validatePhone(phone)
 
